@@ -11,12 +11,23 @@ const dotenv = require("dotenv").config();
 const { connectDB } = require("./Config/dbConfig");
 const appError = require("./utils/appError");
 const globalErrorHandler = require("./controllers/errorController");
-const authRouter = require("./routes/authRoutes");
-const appRouter = require("./routes/appRoutes");
-const userRouter = require("./routes/userRoutes");
-const roleRouter = require("./routes/roleRoutes");
-const permissionRouter = require("./routes/permissionRoutes");
-const rolePermissionRouter = require("./routes/rolePermissionRoutes");
+const authRouter = require("./routes/AuthRoutes/authRoutes");
+const appRouter = require("./routes/AppRoutes/appRoutes");
+const userRouter = require("./routes/UserRoutes/userRoutes");
+const roleRouter = require("./routes/RBACRoutes/roleRoutes");
+const permissionRouter = require("./routes/RBACRoutes/permissionRoutes");
+const rolePermissionRouter = require("./routes/RBACRoutes/rolePermissionRoutes");
+const managementRouter = require("./routes/ManagementRoutes/managementRoutes");
+const countryRouter = require("./routes/GeoLocationRoutes/countryRoutes");
+const cityRouter = require("./routes/GeoLocationRoutes/cityRoutes");
+const regionRouter = require("./routes/GeoLocationRoutes/regionRoutes");
+const supplierRouter = require("./routes/SupplierRoutes/supplierRoutes");
+const clientRouter = require("./routes/ClientRoutes/clientRoutes");
+const naqlenRouter = require("./routes/NaqlenRoutes/naqlenRoutes");
+const driverRouter = require("./routes/NaqlenRoutes/driverRoutes");
+const carRouter = require("./routes/NaqlenRoutes/carRoutes");
+const modelRouter = require("./routes/NaqlenRoutes/modelRoutes");
+
 const cors = require("cors");
 // ! start express app & connect to db
 
@@ -58,14 +69,14 @@ app.use((req, res, next) => {
   res.locals.nonce = nonce;
   next();
 });
-app.use("/api", rateLimitter); // * rate limiting
+// app.use("/api", rateLimitter); // * rate limiting
 // * prevent http parameter pollution
 
 // ! Body parser
 app.use(express.json({ limit: "10kb" }));
 app.use(express.urlencoded({ extended: true, limit: "10kb" }));
 app.use(cookieParser());
-app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 // ! Query Passer
 app.set("query parser", "extended"); //  to configure how query strings in incoming HTTP requests are parsed
 
@@ -80,6 +91,16 @@ app.use("/api/v1/users", userRouter);
 app.use("/api/v1/roles", roleRouter);
 app.use("/api/v1/permissions", permissionRouter);
 app.use("/api/v1/rolepermissions", rolePermissionRouter);
+app.use("/api/v1/management", managementRouter);
+app.use("/api/v1/countries", countryRouter);
+app.use("/api/v1/cities", cityRouter);
+app.use("/api/v1/regions", regionRouter);
+app.use("/api/v1/suppliers", supplierRouter);
+app.use("/api/v1/clients", clientRouter);
+app.use("/api/v1/naqlens", naqlenRouter);
+app.use("/api/v1/drivers", driverRouter);
+app.use("/api/v1/cars", carRouter);
+app.use("/api/v1/models", modelRouter);
 // ! handling unhandled routes
 const server = app.use((req, res, next) => {
   next(new appError(`Can't find ${req.originalUrl} on this server!`, 404));
